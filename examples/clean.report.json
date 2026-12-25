@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "ok": true,
+  "summary": {
+    "events": 4,
+    "resources": 1,
+    "violations": 0
+  },
+  "details": {
+    "trace": [
+      {
+        "index": 0,
+        "kind": "acquire",
+        "resource": "r",
+        "owner": "a",
+        "token": 1,
+        "time": 0,
+        "pass": true
+      },
+      {
+        "index": 1,
+        "kind": "use",
+        "resource": "r",
+        "owner": "a",
+        "token": 1,
+        "time": 3,
+        "pass": true
+      },
+      {
+        "index": 2,
+        "kind": "acquire",
+        "resource": "r",
+        "owner": "b",
+        "token": 2,
+        "time": 4,
+        "pass": true
+      },
+      {
+        "index": 3,
+        "kind": "use",
+        "resource": "r",
+        "owner": "b",
+        "token": 2,
+        "time": 5,
+        "pass": true
+      }
+    ],
+    "violations": []
+  }
+}

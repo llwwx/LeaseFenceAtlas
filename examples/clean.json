@@ -1,0 +1,34 @@
+{
+  "events": [
+    {
+      "time": 0,
+      "resource": "r",
+      "owner": "a",
+      "token": 1,
+      "kind": "acquire",
+      "expires": 4
+    },
+    {
+      "time": 3,
+      "resource": "r",
+      "owner": "a",
+      "token": 1,
+      "kind": "use"
+    },
+    {
+      "time": 4,
+      "resource": "r",
+      "owner": "b",
+      "token": 2,
+      "kind": "acquire",
+      "expires": 8
+    },
+    {
+      "time": 5,
+      "resource": "r",
+      "owner": "b",
+      "token": 2,
+      "kind": "use"
+    }
+  ]
+}
