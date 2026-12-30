@@ -58,7 +58,7 @@ leasefenceatlas examples/flagged.json
 
 ## How it works
 
-Replay a declared single-owner lease protocol using monotonic timestamps and increasing fencing tokens per resource. Verify acquisitions, renewals, releases and operation eligibility at the exact half-open expiry boundary.
+An acquisition requires an idle resource and a token higher than every earlier accepted token for that resource. The owner and token must both match an active lease to renew, release or use it. Renewal must extend the old expiry. At `time == expires` the lease is already inactive.
 
 ## Integration
 
@@ -100,7 +100,7 @@ leasefenceatlas examples/clean.json --json > report.json
 
 ## Input and output
 
-events ordered by nondecreasing integer time, with resource, owner, token positive int and kind acquire/renew/release/use; acquire/renew require expires>time. Events at identical time follow list order.
+Order the nonempty `events` list by nondecreasing integer `time`, keeping list order for ties. Each event needs nonempty `resource` and `owner` strings, a positive integer `token` and a `kind` of `acquire`, `renew`, `release` or `use`. Acquisition and renewal require integer `expires` greater than `time`. Times are nonnegative. All times and tokens are capped at 10¹².
 
 The table describes [clean.json](examples/clean.json) and [flagged.json](examples/flagged.json). Counts in parentheses give collection sizes. A dash marks an omitted field.
 
@@ -134,11 +134,11 @@ Use `--json` for structured output, `--version` for the installed version and `-
 
 ## Scope and limits
 
-Offline reference semantics, not a distributed lock service. Operations use explicit token and owner; no clock synchronization guarantee. Acquisition while any previous lease is active is invalid.
+This offline replay assumes a trustworthy event log. It cannot synchronize clocks, enforce leases at runtime or verify that a storage service rejected stale writes.
 
 ## Related work
 
-[The Chubby lock service](https://research.google/pubs/the-chubby-lock-service-for-loosely-coupled-distributed-systems/) is an established distributed locking system. This utility implements a small offline lease/fence reference checker, not a lock server.
+[The Chubby lock service](https://research.google/pubs/the-chubby-lock-service-for-loosely-coupled-distributed-systems/) describes a distributed locking system. LeaseFenceAtlas checks a declared single-owner protocol locally and provides no lock server.
 
 ## Development
 

@@ -58,7 +58,7 @@ leasefenceatlas examples/flagged.json
 
 ## 工作原理
 
-events 按整数 time 非降序排列，同一时刻按列表顺序处理。每项给出 resource、owner、正整数 token 和 kind，获取及续租时 expires 必须晚于当前时刻。有效期不含右端点。
+获取租约时，资源必须空闲，令牌须大于该资源此前接受过的所有令牌。续租、释放或使用资源时，所有者和令牌都须匹配有效租约。续租必须延长原到期时间。当 `time == expires` 时租约已失效。
 
 ## 集成示例
 
@@ -100,7 +100,7 @@ leasefenceatlas examples/clean.json --json > report.json
 
 ## 输入与输出
 
-输入为 UTF-8 JSON 对象。各字段的约束见上方工作原理。
+`events` 列表非空，按整数 `time` 非降序排列，同一时刻按列表顺序处理。每项包含非空字符串 `resource` 和 `owner`、正整数 `token`，以及 `kind`（`acquire`、`renew`、`release` 或 `use`）。获取和续租需提供大于 `time` 的整数 `expires`。时间非负，时间和令牌的上限均为 10¹²。
 
 下表列出 [clean.json](examples/clean.json) 和 [flagged.json](examples/flagged.json) 的字段。括号内为集合大小，横线表示该样例未提供此字段。
 
@@ -134,7 +134,11 @@ leasefenceatlas [-h] [--version] [--json] input
 
 ## 适用范围与限制
 
-结果依赖事件日志，不能替代运行时约束。
+离线回放假定事件日志可信，无法同步时钟、在运行时强制执行租约，或验证存储服务确实拒绝了过期写入。
+
+## 相关工作
+
+[The Chubby lock service](https://research.google/pubs/the-chubby-lock-service-for-loosely-coupled-distributed-systems/) 介绍了分布式锁系统。LeaseFenceAtlas 在本地检查声明的单一所有者协议，不提供锁服务。
 
 ## 开发验证
 
