@@ -1,4 +1,4 @@
-"""Local-first project analysis and CLI."""
+"""Reject stale resource operations after a lease handoff."""
 
 from __future__ import annotations
 
@@ -51,10 +51,45 @@ PROJECT = "LeaseFenceAtlas"
 TAGLINE = "Reject stale resource operations after a lease handoff."
 
 
-def analyze(data, base_dir):
-    leases = {}
+def _restore(snapshot):
+    """Restore accepted high-water marks even for released or expired leases."""
+    if not isinstance(snapshot, dict) or snapshot.keys() != {"as_of", "resources"}:
+        raise ValueError("checkpoint needs as_of and resources")
+    timestamp = integer(snapshot["as_of"], 0, 10**12)
     high = {}
-    last = -1
+    leases = {}
+    for item in rows(snapshot, "resources"):
+        resource = item["resource"]
+        if not isinstance(resource, str) or not resource or resource in high:
+            raise ValueError("invalid checkpoint resource")
+        token = integer(item["token"], 1, 10**12)
+        high[resource] = token
+        if item.keys() == {"resource", "token"}:
+            continue
+        if (
+            item.keys() != {"resource", "token", "owner", "expires"}
+            or not isinstance(item["owner"], str)
+            or not item["owner"]
+        ):
+            raise ValueError("invalid checkpoint lease")
+        expires = integer(item["expires"], timestamp + 1, 10**12)
+        leases[resource] = (item["owner"], token, expires)
+    return timestamp, high, leases
+
+
+def _snapshot(timestamp, high, leases):
+    resources = []
+    for resource, token in sorted(high.items()):
+        record = {"resource": resource, "token": token}
+        lease = leases.get(resource)
+        if lease is not None and timestamp < lease[2]:
+            record.update(owner=lease[0], expires=lease[2])
+        resources.append(record)
+    return {"as_of": timestamp, "resources": resources}
+
+
+def analyze(data, base_dir):
+    last, high, leases = _restore(data["checkpoint"]) if "checkpoint" in data else (-1, {}, {})
     errors = []
     trace = []
     for i, e in enumerate(rows(data, "events")):
@@ -109,11 +144,15 @@ def analyze(data, base_dir):
         )
     if not trace:
         raise ValueError("need lease events")
-    return report(
+    result = report(
         not errors,
         {"events": len(trace), "resources": len(high), "violations": len(errors)},
         {"trace": trace, "violations": errors},
     )
+
+    if "checkpoint" in data:
+        result["details"]["checkpoint"] = _snapshot(last, high, leases)
+    return result
 
 
 def main(argv=None):
@@ -132,7 +171,7 @@ def main(argv=None):
             raise ValueError("input must be JSON object")
         result = analyze(data, ns.input.parent)
         rendered = json.dumps(result, ensure_ascii=True, allow_nan=False, indent=2)
-    except (ValueError, KeyError, TypeError, OverflowError, OSError) as exc:
+    except (ValueError, KeyError, TypeError, OverflowError, OSError, RecursionError) as exc:
         print(f"input error: {exc}", file=sys.stderr)
         return 2
     if ns.json:

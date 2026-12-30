@@ -12,6 +12,24 @@
 
 </div>
 
+## One minute · Resume after a log rotation
+
+The previous file ended at time 4 after resource `r` released token 7. With that `checkpoint`, a second acquisition using 7 fails. The later acquisition with 8 succeeds.
+
+Run from the checkout with Python 3.11+. No install needed.
+
+```bash
+python leasefenceatlas.py examples/resume_lease.json --json
+```
+
+[Input](examples/resume_lease.json) · [Full report](examples/resume_lease.report.json) · Exit `1` · `details.checkpoint`
+
+```json
+{"as_of": 6, "resources": [{"resource": "r", "token": 8, "owner": "b", "expires": 10}]}
+```
+
+Start with `"checkpoint":{"as_of":0,"resources":[]}`. Pass `details.checkpoint` to the next segment. Each resource keeps its highest accepted token. Active leases also include owner and expiry. Timestamps cannot precede `as_of`, and tied events follow file order. The checkpoint carries accepted state, including expired or released token history. Check each segment’s violations separately and use trusted, consecutive log segments.
+
 ## Why LeaseFenceAtlas?
 
 - A lease expires at the instant of use.

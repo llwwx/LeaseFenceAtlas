@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "ok": false,
+  "summary": {
+    "events": 2,
+    "resources": 1,
+    "violations": 1
+  },
+  "details": {
+    "trace": [
+      {
+        "index": 0,
+        "kind": "acquire",
+        "resource": "r",
+        "owner": "b",
+        "token": 7,
+        "time": 5,
+        "pass": false
+      },
+      {
+        "index": 1,
+        "kind": "acquire",
+        "resource": "r",
+        "owner": "b",
+        "token": 8,
+        "time": 6,
+        "pass": true
+      }
+    ],
+    "violations": [
+      {
+        "index": 0,
+        "reason": "nonincreasing_fence",
+        "resource": "r",
+        "time": 5,
+        "token": 7
+      }
+    ],
+    "checkpoint": {
+      "as_of": 6,
+      "resources": [
+        {
+          "resource": "r",
+          "token": 8,
+          "owner": "b",
+          "expires": 10
+        }
+      ]
+    }
+  }
+}

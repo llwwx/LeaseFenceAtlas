@@ -1,0 +1,29 @@
+{
+  "checkpoint": {
+    "as_of": 4,
+    "resources": [
+      {
+        "resource": "r",
+        "token": 7
+      }
+    ]
+  },
+  "events": [
+    {
+      "time": 5,
+      "resource": "r",
+      "owner": "b",
+      "token": 7,
+      "kind": "acquire",
+      "expires": 9
+    },
+    {
+      "time": 6,
+      "resource": "r",
+      "owner": "b",
+      "token": 8,
+      "kind": "acquire",
+      "expires": 10
+    }
+  ]
+}

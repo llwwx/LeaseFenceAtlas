@@ -12,6 +12,24 @@
 
 </div>
 
+## 一分钟上手 · 日志轮转后继续检查
+
+上一份日志在时刻 4 结束，资源 `r` 已释放令牌 7。带上这一 `checkpoint` 后，再次使用 7 获取租约会失败，后续使用 8 的请求可以成功。
+
+在仓库根目录使用 Python 3.11+，无需安装。
+
+```bash
+python leasefenceatlas.py examples/resume_lease.json --json
+```
+
+[完整输入](examples/resume_lease.json) · [完整报告](examples/resume_lease.report.json) · 退出码 `1` · `details.checkpoint`
+
+```json
+{"as_of": 6, "resources": [{"resource": "r", "token": 8, "owner": "b", "expires": 10}]}
+```
+
+首次可设置 `"checkpoint":{"as_of":0,"resources":[]}`，后续将 `details.checkpoint` 作为下一段的输入。每项资源保留已接受的最高令牌，仍有效时还记录持有者与过期时间。事件不得早于 `as_of`，同一时间按文件顺序处理。断点保留已接受的状态，包括已释放或过期资源的令牌历史。请用可信、连续的日志分段，并分别核查每段的违规记录。
+
 ## 为什么用 LeaseFenceAtlas
 
 - 使用时租约刚好到期。
