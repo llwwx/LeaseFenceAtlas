@@ -1,16 +1,16 @@
 <div align="center">
 
-<img src="assets/banner.svg" alt="LeaseFenceAtlas · Reject stale resource operations after a lease handoff." width="100%">
+<img src="assets/banner.svg" alt="LeaseFenceAtlas · A repeated token fails and the next higher token is accepted" width="100%">
 
-**Reject stale resource operations after a lease handoff.**
-
-<img src="assets/badges.svg" alt="Python 3.11+, no dependencies, v0.1.0, Ruff 0.17.8, 0BSD" height="22">
+**Replay lease events across log rotations without losing the highest fencing token for an expired or released resource.**
 
 **English** · [简体中文](README.zh-CN.md) · [Actions](https://github.com/llwwx/LeaseFenceAtlas/actions/workflows/ci.yml)
 
 [Quick start](#quick-start) · [Integration](#integration) · [Input and output](#input-and-output) · [CLI reference](#cli-reference) · [Development](#development)
 
 </div>
+
+A free resource can still have a fencing history. Carry the last checkpoint into the next file to catch a stale token on the first new request.
 
 ## One minute · Resume after a log rotation
 
@@ -30,13 +30,17 @@ python leasefenceatlas.py examples/resume_lease.json --json
 
 Start with `"checkpoint":{"as_of":0,"resources":[]}`. Pass `details.checkpoint` to the next segment. Each resource keeps its highest accepted token. Active leases also include owner and expiry. Timestamps cannot precede `as_of`, and tied events follow file order. The checkpoint carries accepted state, including expired or released token history. Check each segment’s violations separately and use trusted, consecutive log segments.
 
+<img src="assets/demo.svg" alt="resume_lease.json · LeaseFenceAtlas terminal output and exit 1" width="100%">
+
 ## Why LeaseFenceAtlas?
 
 - A lease expires at the instant of use.
 - A previous owner writes late.
 - A stale token returns after renewal.
 
-<img src="assets/concept.svg" alt="Compare clean and flagged examples · events" width="100%">
+<img src="assets/concept.svg" alt="A repeated token fails and the next higher token is accepted" width="100%">
+
+At time 5 the rejected request leaves the stored high-water mark at **7**. The accepted request at time 6 writes **8**, owner `b` and expiry 10 into the next checkpoint.
 
 ## Quick start
 
@@ -53,8 +57,6 @@ The next command intentionally exits with code 1. Inspect the report to see why 
 ```bash
 leasefenceatlas examples/flagged.json
 ```
-
-<img src="assets/demo.svg" alt="LeaseFenceAtlas terminal output for both fixtures, exit codes 0 and 1" width="100%">
 
 ## How it works
 
@@ -141,6 +143,8 @@ This offline replay assumes a trustworthy event log. It cannot synchronize clock
 [The Chubby lock service](https://research.google/pubs/the-chubby-lock-service-for-loosely-coupled-distributed-systems/) describes a distributed locking system. LeaseFenceAtlas checks a declared single-owner protocol locally and provides no lock server.
 
 ## Development
+
+<img src="assets/badges.svg" alt="Python 3.11+, no dependencies, v0.1.0, Ruff 0.17.8, 0BSD" height="22">
 
 The [workflow](.github/workflows/ci.yml) checks Python 3.11 and 3.12 on Linux, Windows and macOS. In a fresh environment, run these commands from the repository root in Bash.
 

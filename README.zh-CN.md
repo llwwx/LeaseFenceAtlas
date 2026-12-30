@@ -1,16 +1,16 @@
 <div align="center">
 
-<img src="assets/banner.zh-CN.svg" alt="LeaseFenceAtlas · 半开租约有效期、续租、释放及旧持有者栅栏 token 校验" width="100%">
+<img src="assets/banner.zh-CN.svg" alt="LeaseFenceAtlas · 复用旧令牌失败，后续更高的令牌被接受" width="100%">
 
-**半开租约有效期、续租、释放及旧持有者栅栏 token 校验**
-
-<img src="assets/badges.zh-CN.svg" alt="Python 3.11+，零运行依赖，版本 0.1.0，Ruff 0.17.8，0BSD" height="22">
+**跨日志轮转回放租约记录，保留已到期或已释放资源的最高隔离令牌，发现令牌复用。**
 
 [English](README.md) · **简体中文** · [持续集成](https://github.com/llwwx/LeaseFenceAtlas/actions/workflows/ci.yml)
 
 [快速开始](#快速开始) · [集成示例](#集成示例) · [输入与输出](#输入与输出) · [命令行参考](#命令行参考) · [开发验证](#开发验证)
 
 </div>
+
+资源空闲时仍有令牌历史。将上一段检查点带入新文件，可在下一次请求到来时识别重复使用的令牌号。
 
 ## 一分钟上手 · 日志轮转后继续检查
 
@@ -30,13 +30,17 @@ python leasefenceatlas.py examples/resume_lease.json --json
 
 首次可设置 `"checkpoint":{"as_of":0,"resources":[]}`，后续将 `details.checkpoint` 作为下一段的输入。每项资源保留已接受的最高令牌，仍有效时还记录持有者与过期时间。事件不得早于 `as_of`，同一时间按文件顺序处理。断点保留已接受的状态，包括已释放或过期资源的令牌历史。请用可信、连续的日志分段，并分别核查每段的违规记录。
 
+<img src="assets/demo.zh-CN.svg" alt="resume_lease.json 的终端结果及退出码 1" width="100%">
+
 ## 为什么用 LeaseFenceAtlas
 
 - 使用时租约刚好到期。
 - 旧持有者延迟写入。
 - 续租后仍使用过期令牌。
 
-<img src="assets/concept.zh-CN.svg" alt="通过与复核样例的字段对照 · events" width="100%">
+<img src="assets/concept.zh-CN.svg" alt="复用旧令牌失败，后续更高的令牌被接受" width="100%">
+
+时间 5 的请求被拒，历史最高值仍是 **7**。时间 6 的请求被接受，下一断点记录令牌 **8**、持有者 `b` 和到期时间 10。
 
 ## 快速开始
 
@@ -53,8 +57,6 @@ leasefenceatlas examples/clean.json --json
 ```bash
 leasefenceatlas examples/flagged.json
 ```
-
-<img src="assets/demo.zh-CN.svg" alt="LeaseFenceAtlas 两组示例的终端输出及退出码 0 和 1" width="100%">
 
 ## 工作原理
 
@@ -141,6 +143,8 @@ leasefenceatlas [-h] [--version] [--json] input
 [The Chubby lock service](https://research.google/pubs/the-chubby-lock-service-for-loosely-coupled-distributed-systems/) 介绍了分布式锁系统。LeaseFenceAtlas 在本地检查声明的单一所有者协议，不提供锁服务。
 
 ## 开发验证
+
+<img src="assets/badges.zh-CN.svg" alt="Python 3.11+，零运行依赖，版本 0.1.0，Ruff 0.17.8，0BSD" height="22">
 
 仓库的[工作流](.github/workflows/ci.yml)覆盖 Linux、Windows、macOS 和 Python 3.11、3.12。可在干净的环境中从仓库根目录用 Bash 复核。
 
